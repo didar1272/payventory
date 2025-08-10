@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.background import BackgroundTasks
 from redis_om import get_redis_connection, HashModel
 from starlette.requests import Request
-import requests, time
+import requests, time, json
 from config import (
     REDIS_HOST,
     REDIS_PASSWORD,
@@ -72,3 +72,4 @@ def order_completed(order: Order):
     time.sleep(5.0)
     order.status = 'Completed'
     order.save()
+    redis.xadd('order_completed', order.model_dump(), '*') #redis streams
