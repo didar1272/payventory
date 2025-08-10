@@ -1,4 +1,3 @@
-from typing import Union
 from fastapi import FastAPI
 from redis_om import get_redis_connection, HashModel
 from config import (
@@ -7,22 +6,25 @@ from config import (
     REDIS_PORT
 )
 
+
 app = FastAPI()
 
 redis = get_redis_connection(
     host=REDIS_HOST,
-    port=REDIS_PASSWORD,
-    password=REDIS_PORT,
-    decode_responses=True
+    password=REDIS_PASSWORD,
+    port=REDIS_PORT,
+    decode_responses=True,
+    username="default",
 )
 
+class Product(HashModel):
+    name: str
+    price: float
+    quantity: int
+    class Meta:
+        database = redis
 
+@app.get('/products')
+def all():
+    return Product.all_pks()
 
-@app.get("/")
-async def read_root():
-    return {"Hello": "World"}
-
-
-@app.get("/items/{item_id}")
-async def read_item(item_id: int, q: Union[str, None] = None):
-    return {"item_id": item_id, "q": q}
