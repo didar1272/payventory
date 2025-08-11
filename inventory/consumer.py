@@ -11,7 +11,13 @@ except:
 while True:
     try:
         results = redis.xreadgroup(group, key, {key: '>'}, None)
-        print(results)
+        if results != []:
+            for result in results:
+                obj = result[1][0][1]
+                product = Product.get(obj.get('product_id'))
+                print(product)
+                product.quantity = product.quantity - int(obj.get('quantity'))
+                product.save()
     except Exception as e:
         print(str(e))
-    time.sleep(1) # the consumer will every 1 second
+    time.sleep(1) # the consumer will run every 1 second
